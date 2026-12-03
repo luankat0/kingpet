@@ -16,7 +16,7 @@ import { PrismaClient } from './generated/prisma/client';
  * Não cria tutores, pets nem agendamentos: esses são dados reais, cadastrados
  * pela equipe na própria tela.
  *
- * Roda quantas vezes quiser: tudo é upsert.
+ * No boot, inicializa uma vez. O comando explícito db:seed ressincroniza o catálogo.
  */
 const EQUIPE = {
     nome: process.env.SEED_USUARIO_NOME ?? 'Equipe KingPet',
@@ -45,15 +45,24 @@ async function main() {
     try {
         const senhaHash = await bcrypt.hash(EQUIPE.senha, 12);
 
+        const conta = { nome: EQUIPE.nome, email: EQUIPE.email, funcao: EQUIPE.funcao, senhaHash };
+
+        if (!process.argv.includes('--sincronizar')) {
+            // A chave única do e-mail também protege duas inicializações simultâneas.
+            await prisma.$transaction(async (tx) => {
+                const nova = await tx.usuario.createMany({ data: conta, skipDuplicates: true });
+                if (nova.count) {
+                    await tx.servico.createMany({ data: SERVICOS, skipDuplicates: true });
+                }
+            });
+            console.log('Inicialização da conta e do catálogo concluída.');
+            return;
+        }
+
         await prisma.usuario.upsert({
             where: { email: EQUIPE.email },
             update: { nome: EQUIPE.nome, funcao: EQUIPE.funcao },
-            create: {
-                nome: EQUIPE.nome,
-                email: EQUIPE.email,
-                funcao: EQUIPE.funcao,
-                senhaHash,
-            },
+            create: conta,
         });
 
         for (const servico of SERVICOS) {

@@ -21,7 +21,7 @@
         "db:generate": "prisma generate",
         "db:migrate": "prisma migrate dev",
         "db:deploy": "prisma migrate deploy",
-        "db:seed": "nest build && node dist/seed.js",
+        "db:seed": "nest build && node dist/seed.js --sincronizar",
         "db:reset": "prisma migrate reset"
     },
     "dependencies": {

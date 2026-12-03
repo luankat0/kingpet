@@ -19,9 +19,11 @@ async function bootstrap() {
         app.setGlobalPrefix('api');
         app.useStaticAssets(web);
         // Rotas do Angular voltam ao index; arquivos ausentes e rotas da API mantêm o 404.
-        app.getHttpAdapter().getInstance().get(/^\/(?!api(?:\/|$))[^.]*$/, (_: Request, res: Response) => {
-            res.sendFile(index);
-        });
+        app.getHttpAdapter()
+            .getInstance()
+            .get(/^\/(?!api(?:\/|$))[^.]*$/, (_: Request, res: Response) => {
+                res.sendFile(index);
+            });
     }
 
     app.enableCors({

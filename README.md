@@ -12,8 +12,8 @@ Monorepo com npm workspaces:
 
 ## Pré-requisitos
 
-- **Node.js 22+** e **npm 11+** (`node -v`, `npm -v`)
-- **Docker Desktop** (traz o `docker compose`)
+- **Docker Desktop** ou Docker Engine com Compose v2 para subir os três contêineres.
+- **Node.js 22.12+** e **npm 10+** para compilar ou executar fora do Docker.
 - **Git**
 
 ## Jeito mais rápido: tudo no Docker
@@ -67,6 +67,9 @@ alternativo** abaixo. Para mudar a porta do front no Docker:
 ```powershell
 $env:WEB_PORT = "8080"; docker compose up -d
 ```
+
+O front usa `127.0.0.1` por padrão. Para uma prévia de nuvem que exige escuta
+em todas as interfaces, defina também `WEB_BIND_ADDRESS=0.0.0.0`.
 
 ### Comandos do dia a dia no Docker
 
@@ -197,6 +200,12 @@ npm test -w api
 
 ```powershell
 npm test -w web
+```
+
+Com a API e o banco em execução pelo Compose, rode a integração com PostgreSQL:
+
+```powershell
+docker compose exec api npm run test:e2e -- --runInBand
 ```
 
 ## Variáveis de ambiente da API
