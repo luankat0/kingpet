@@ -16,7 +16,7 @@ Monorepo com npm workspaces:
 - **Docker Desktop** (traz o `docker compose`)
 - **Git**
 
-## Jeito mais rápido: banco e API no Docker
+## Jeito mais rápido: tudo no Docker
 
 Tudo a partir da **raiz do projeto**.
 
@@ -30,6 +30,7 @@ Isso sobe:
 | ------- | ----------------------- | ------------------------------------------ |
 | `db`    | `localhost:5432`        | PostgreSQL com os dados em um volume       |
 | `api`   | `localhost:3000`        | API; aplica as migrations sozinha ao subir |
+| `web`   | `localhost:80`          | Front end Angular servido pelo nginx       |
 
 Crie a conta de acesso e o catálogo de serviços (uma vez):
 
@@ -55,20 +56,16 @@ curl http://localhost:3000/health
 
 A documentação das rotas (Swagger) fica em <http://localhost:3000/docs>.
 
-Agora instale as dependências e suba o front end:
+Abra <http://localhost> no navegador — o front end já está pronto, servido
+pelo nginx dentro do container `web`. Ele encaminha `/api` para o serviço
+`api` internamente, sem precisar de proxy local.
+
+Se preferir desenvolver o front com hot reload (ng serve), veja o **Jeito
+alternativo** abaixo. Para mudar a porta do front no Docker:
 
 ```powershell
-npm install
+$env:WEB_PORT = "8080"; docker compose up -d
 ```
-
-```powershell
-npm run dev:web
-```
-
-O site abre em <http://localhost:4200>. Ele conversa com a API pelo caminho
-`/api`, que o servidor de desenvolvimento do Angular encaminha para
-`localhost:3000` (veja `apps/web/proxy.conf.mjs`) — por isso a API precisa
-estar de pé antes de você usar as telas.
 
 ### Comandos do dia a dia no Docker
 
@@ -225,17 +222,17 @@ O detalhamento está em [apps/api/README.md](apps/api/README.md) e no Swagger
 
 ## Problemas comuns
 
-**`docker compose up` reclama que a porta 5432 ou 3000 está em uso**
-Já existe um Postgres ou um servidor Node rodando na máquina. Duas saídas:
-pare o serviço local, ou publique o container em outra porta:
+**`docker compose up` reclama que a porta 5432, 3000 ou 80 está em uso**
+Já existe um Postgres, servidor Node ou servidor web rodando na máquina. Duas
+saídas: pare o serviço local, ou publique o container em outra porta:
 
 ```powershell
-$env:DB_PORT = "5433"; $env:API_PORT = "3001"; docker compose up -d
+$env:DB_PORT = "5433"; $env:API_PORT = "3001"; $env:WEB_PORT = "8080"; docker compose up -d
 ```
 
 A mesma `API_PORT` vale para o `npm run dev:web`: o proxy do front lê essa
 variável, então defina-a nos dois terminais.
-Para descobrir quem está na porta: `Get-NetTCPConnection -LocalPort 5432`.
+Para descobrir quem está na porta: `Get-NetTCPConnection -LocalPort 80`.
 
 **O front mostra "Não foi possível conectar à API"**
 Confira se a API está de pé (`docker compose ps` ou `curl http://localhost:3000/health`).

@@ -37,8 +37,8 @@ services:
       DATABASE_URL: "postgresql://petshop:petshop_dev@db:5432/petshop?schema=public"
       JWT_SECRET: "${JWT_SECRET:-kingpet_dev_secret}"
       PORT: 3000
-      # Origem liberada no CORS (o ng serve roda em 4200).
-      WEB_ORIGIN: "${WEB_ORIGIN:-http://localhost:4200}"
+      # Origens liberadas no CORS: container web (nginx) + ng serve local.
+      WEB_ORIGIN: "${WEB_ORIGIN:-http://localhost:4200,http://localhost:${WEB_PORT:-80}}"
 
     # Porta publicada no host: mude com API_PORT se a 3000 estiver ocupada.
     ports:
@@ -55,6 +55,26 @@ services:
       timeout: 5s
       retries: 6
       start_period: 30s
+
+  web:
+    build:
+      context: .
+      dockerfile: apps/web/Dockerfile
+    restart: unless-stopped
+
+    depends_on:
+      api:
+        condition: service_healthy
+
+    ports:
+      - "127.0.0.1:${WEB_PORT:-80}:80"
+
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:80/ || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 4
+      start_period: 10s
 
 volumes:
   postgres_data:
