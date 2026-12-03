@@ -13,7 +13,8 @@ RUN npm ci --workspace web --include-workspace-root --ignore-scripts
 # Copia o código do frontend
 COPY apps/web/ apps/web/
 
-RUN npm run build:web
+# Arquivos copiados de public/ podem vir legíveis apenas para o dono do checkout.
+RUN npm run build:web && chmod -R a+rX apps/web/dist/web/browser
 
 # ---------- runtime ----------
 FROM nginx:1-alpine

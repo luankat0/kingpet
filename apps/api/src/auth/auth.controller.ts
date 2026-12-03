@@ -1,4 +1,4 @@
-import { Body, Controller, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
+import { Body, Controller, ForbiddenException, Get, HttpCode, HttpStatus, Post, UseGuards } from '@nestjs/common';
 import {
     ApiBadRequestResponse,
     ApiBearerAuth,
@@ -30,6 +30,9 @@ export class AuthController {
     @ApiBadRequestResponse({ description: 'Dados de cadastro inválidos' })
     @ApiConflictResponse({ description: 'E-mail já cadastrado' })
     register(@Body() dto: RegisterDto) {
+        if (process.env.REGISTRO_PUBLICO === 'false') {
+            throw new ForbiddenException('O cadastro público está desativado.');
+        }
         return this.authService.register(dto);
     }
 

@@ -21,7 +21,7 @@ Monorepo com npm workspaces:
 Tudo a partir da **raiz do projeto**.
 
 ```powershell
-docker compose up -d --build
+docker compose up -d --build --wait
 ```
 
 Isso sobe:
@@ -52,6 +52,7 @@ Confira se está no ar:
 
 ```powershell
 curl http://localhost:3000/health
+curl http://localhost/api/health
 ```
 
 A documentação das rotas (Swagger) fica em <http://localhost:3000/docs>.
@@ -86,6 +87,25 @@ Para apagar também o banco (zera tudo):
 ```powershell
 docker compose down -v
 ```
+
+## Front e API em uma porta, sem Docker
+
+Com PostgreSQL disponível, defina `DATABASE_URL` e `JWT_SECRET` no ambiente.
+Na raiz do projeto, execute no PowerShell:
+
+```powershell
+$env:SERVIR_WEB = "true"
+npm ci
+npm run build
+npm run db:deploy -w api
+node apps/api/dist/seed.js
+npm start
+```
+
+Abra <http://localhost:3000>. A aplicação serve a interface, a API em `/api` e
+o Swagger em `/api/docs`. A variável `PORT` altera a porta. Em uma instância
+externa, defina `SEED_USUARIO_SENHA` antes do primeiro seed e
+`REGISTRO_PUBLICO=false` para restringir o acesso às contas cadastradas.
 
 ## Já tem PostgreSQL instalado na máquina?
 
